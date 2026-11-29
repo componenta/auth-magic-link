@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Componenta\Auth\MagicLink;
 
+use Componenta\Auth\Http\CredentialResponseHeaders;
 use Componenta\Auth\Http\JsonResponseBody;
 use Componenta\Auth\Session\Http\PreAuthenticationGrantPublisher;
 use Componenta\Auth\Session\PreAuthenticationManagerInterface;
@@ -101,9 +102,6 @@ final readonly class MagicLinkRequestHandler implements RequestHandlerInterface
         $response = $this->responses->createResponse($status);
         JsonResponseBody::write($response, $payload);
 
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withHeader('Cache-Control', 'no-store')
-            ->withHeader('Pragma', 'no-cache');
+        return CredentialResponseHeaders::applyJson($response);
     }
 }
