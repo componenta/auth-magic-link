@@ -46,6 +46,7 @@ final class MagicLinkRequestHandlerTest extends TestCase
         };
         $failure = new \RuntimeException('Synthetic stream failure.');
         $stream = $this->createStub(StreamInterface::class);
+        $stream->method('isWritable')->willReturn(true);
         $stream->method('write')->willReturnCallback(static function (string $bytes) use ($sink, $mode, $failure): int {
             if (++$sink->calls > 1) {
                 if ($mode === 'stalled') {
@@ -81,9 +82,8 @@ final class MagicLinkRequestHandlerTest extends TestCase
             self::assertNull($response);
             self::assertNull($manager->createdTtl);
             self::assertNull($queue->request);
-            if ($mode === 'throwing') {
-                self::assertSame($failure, $failureObserved);
-            }
+            self::assertSame('Could not write a complete authentication response.', $failureObserved->getMessage());
+            self::assertNull($failureObserved->getPrevious());
 
             return;
         }
