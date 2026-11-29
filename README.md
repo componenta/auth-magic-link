@@ -36,3 +36,9 @@ One-time bearer support requires `componenta/auth-token ^1.0.1`.
 JSON response bodies use the shared `Componenta\Auth\Http\JsonResponseBody`.
 Encoding and stream failures abort publication with sanitized exceptions;
 credential lifecycle and compensation remain owned by the mechanism.
+
+Magic-link authentication also checks the token record returned by the token
+manager: it must have the magic_link purpose, the exact browser binding and
+a recorded use strictly before expiration. An inconsistent implementation
+cannot authenticate through this boundary. The token manager remains
+responsible for atomic consumption and checking current time.

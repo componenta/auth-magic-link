@@ -63,7 +63,13 @@ final readonly class MagicLinkStrategy implements AuthenticationStrategyInterfac
             $payload->bindingId->toString(),
         );
 
-        if ($record === null) {
+        if (
+            $record === null
+            || $record->purpose->value !== $this->purpose->value
+            || $record->binding !== $payload->bindingId->toString()
+            || $record->usedAt === null
+            || $record->usedAt >= $record->expiresAt
+        ) {
             return $this->denied();
         }
 
