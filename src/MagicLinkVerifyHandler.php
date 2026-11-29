@@ -99,7 +99,7 @@ final readonly class MagicLinkVerifyHandler implements RequestHandlerInterface
         $transportState = $request->getAttribute(CredentialTransportState::class);
 
         if ($transportState instanceof CredentialTransportState) {
-            $transportState->discardQueued();
+            $transportState->discardQueued(terminal: true);
         }
 
         $grant = $this->sessionIssuer->issue(
