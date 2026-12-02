@@ -13,7 +13,11 @@ UUID must match that exact browser transaction before the one-time token is
 consumed. This prevents login-CSRF/session-swapping and intentionally does not
 model cross-device magic links.
 
-One-time bearer persistence is delegated to `componenta/auth-token`.
+One-time bearer persistence is delegated to `componenta/auth-token`. Each
+browser transaction keeps its own link, and issuing another link for the same
+transaction replaces that transaction's previous link. Apply the token store
+schema migration documented by `componenta/auth-token` when upgrading an
+existing deployment.
 
 Magic-link evidence is intentionally classified as `one_time_link`, not as a
 generic possession factor and not as phishing resistant. In particular, an
@@ -31,7 +35,7 @@ valid Origin/Referer evidence and an admitted CSRF token.
 Upgrade these packages together. Session issuance uses the shared Componenta
 Auth session APIs. See [CHANGELOG.md](CHANGELOG.md) for migration details.
 
-One-time bearer support requires `componenta/auth-token ^1.0.1`.
+One-time bearer support requires `componenta/auth-token ^1.1.1`.
 
 JSON response bodies use the shared `Componenta\Auth\Http\JsonResponseBody`.
 Encoding and stream failures abort publication with sanitized exceptions;

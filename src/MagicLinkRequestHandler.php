@@ -6,7 +6,9 @@ namespace Componenta\Auth\MagicLink;
 
 use Componenta\Auth\Http\CredentialResponseHeaders;
 use Componenta\Auth\Http\JsonResponseBody;
+use Componenta\Auth\Session\Exception\PreAuthenticationLimitExceeded;
 use Componenta\Auth\Session\Http\PreAuthenticationGrantPublisher;
+use Componenta\Auth\Session\Http\PreAuthenticationLimitResponse;
 use Componenta\Auth\Session\PreAuthenticationManagerInterface;
 use Componenta\Auth\Token\TokenPurpose;
 use Componenta\Auth\Token\TokenRequest;
@@ -70,9 +72,11 @@ final readonly class MagicLinkRequestHandler implements RequestHandlerInterface
         $response = $this->json(200, [
             'message' => 'If the account exists, a link has been sent.',
         ]);
-        $grant = $this->preAuthentication->create(
-            $this->preAuthenticationTtlSeconds,
-        );
+        try {
+            $grant = $this->preAuthentication->create($this->preAuthenticationTtlSeconds);
+        } catch (PreAuthenticationLimitExceeded $limit) {
+            return PreAuthenticationLimitResponse::create($this->responses, $limit);
+        }
         try {
             $response = $this->publisher->publish($response, $grant);
             $work = new TokenRequest(
