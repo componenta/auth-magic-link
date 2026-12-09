@@ -30,28 +30,6 @@
             "Componenta\\Auth\\MagicLink\\Tests\\": "tests/"
         }
     },
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/componenta/auth.git"
-        },
-        {
-            "type": "vcs",
-            "url": "https://github.com/componenta/auth-http.git"
-        },
-        {
-            "type": "vcs",
-            "url": "https://github.com/componenta/auth-session.git"
-        },
-        {
-            "type": "vcs",
-            "url": "https://github.com/componenta/auth-session-http.git"
-        },
-        {
-            "type": "vcs",
-            "url": "https://github.com/componenta/auth-token.git"
-        }
-    ],
     "minimum-stability": "stable",
     "prefer-stable": true,
     "extra": {
