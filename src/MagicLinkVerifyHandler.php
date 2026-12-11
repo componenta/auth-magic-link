@@ -8,11 +8,11 @@ use Componenta\Auth\AuthenticatorInterface;
 use Componenta\Auth\Context;
 use Componenta\Auth\ContextInterface;
 use Componenta\Auth\DeniedReasonInterface;
-use Componenta\Auth\Http\CredentialTransportState;
 use Componenta\Auth\Http\DeniedResponseFactoryInterface;
 use Componenta\Auth\MagicLink\Denied\InvalidMagicLink;
 use Componenta\Auth\Session\AuthenticatedSessionIssuer;
 use Componenta\Auth\Session\Http\AuthSessionGrantPublisher;
+use Componenta\Auth\Session\Http\BrowserLoginCompletion;
 use Componenta\Auth\Session\Http\PreAuthenticationConsumer;
 use Componenta\Auth\Session\Http\PreAuthenticationGrantPublisher;
 use Componenta\Auth\Session\Http\SessionMetadataExtractorInterface;
@@ -24,17 +24,26 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 final readonly class MagicLinkVerifyHandler implements RequestHandlerInterface
 {
+    private BrowserLoginCompletion $login;
+
     public function __construct(
         private MagicLinkExtractor $extractor,
         private AuthenticatorInterface $authenticator,
         private PreAuthenticationConsumer $preAuthentication,
         private PreAuthenticationGrantPublisher $preAuthenticationPublisher,
-        private AuthenticatedSessionIssuer $sessionIssuer,
-        private AuthSessionGrantPublisher $sessionPublisher,
-        private SessionMetadataExtractorInterface $metadata,
+        AuthenticatedSessionIssuer $sessionIssuer,
+        AuthSessionGrantPublisher $sessionPublisher,
+        SessionMetadataExtractorInterface $metadata,
         private DeniedResponseFactoryInterface $deniedResponses,
         private ResponseFactoryInterface $responses,
-    ) {}
+    ) {
+        $this->login = new BrowserLoginCompletion(
+            $sessionIssuer,
+            $metadata,
+            $sessionPublisher,
+            $preAuthenticationPublisher,
+        );
+    }
 
     #[\Override]
     public function handle(
@@ -96,26 +105,12 @@ final readonly class MagicLinkVerifyHandler implements RequestHandlerInterface
             );
         }
 
-        $transportState = $request->getAttribute(CredentialTransportState::class);
-
-        if ($transportState instanceof CredentialTransportState) {
-            $transportState->discardQueued(terminal: true);
-        }
-
-        $grant = $this->sessionIssuer->issue(
-            $result->subject,
-            $evidence,
-            $this->metadata->extract($request),
-        );
-
-        if ($grant instanceof DeniedReasonInterface) {
-            return $this->preAuthenticationPublisher->clear($this->deniedResponses->create($grant));
-        }
-
-        return $this->sessionPublisher->publish(
+        return $this->login->complete(
             $request,
             $response,
-            $grant,
+            $result->subject,
+            $evidence,
+            $this->deniedResponses->create(...),
         );
     }
 
