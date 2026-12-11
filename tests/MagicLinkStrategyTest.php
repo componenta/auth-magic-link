@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Componenta\Auth\MagicLink\Tests;
 
 use Componenta\Auth\Context;
-use Componenta\Auth\IdentityProviderInterface;
 use Componenta\Auth\MagicLink\Denied\InvalidMagicLink;
 use Componenta\Auth\MagicLink\MagicLinkPayload;
 use Componenta\Auth\MagicLink\MagicLinkStrategy;
@@ -15,6 +14,7 @@ use Componenta\Auth\Token\TokenManagerInterface;
 use Componenta\Auth\Token\TokenPurpose;
 use Componenta\Auth\Token\TokenRecord;
 use Componenta\Identity\IdentityInterface;
+use Componenta\Identity\IdentityProviderInterface;
 use Componenta\Identity\Uuid;
 use Componenta\Identity\UuidInterface;
 use DateTimeImmutable;

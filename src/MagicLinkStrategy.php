@@ -8,11 +8,11 @@ use Componenta\Auth\AuthenticationEvidence;
 use Componenta\Auth\AuthenticationResult;
 use Componenta\Auth\AuthenticationStrategyInterface;
 use Componenta\Auth\ContextInterface;
-use Componenta\Auth\IdentityProviderInterface;
 use Componenta\Auth\MagicLink\Denied\InvalidMagicLink;
 use Componenta\Auth\Session\PreAuthenticationTransaction;
 use Componenta\Auth\Token\TokenManagerInterface;
 use Componenta\Auth\Token\TokenPurpose;
+use Componenta\Identity\IdentityProviderInterface;
 
 final readonly class MagicLinkStrategy implements AuthenticationStrategyInterface
 {
