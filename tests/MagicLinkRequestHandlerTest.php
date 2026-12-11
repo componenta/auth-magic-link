@@ -16,6 +16,7 @@ use Componenta\Auth\Token\TokenRequest;
 use Componenta\Auth\Token\TokenRequestQueueInterface;
 use Componenta\Identity\Uuid;
 use DateTimeImmutable;
+use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7\Response;
 use Nyholm\Psr7\ServerRequest;
 use Nyholm\Psr7\Stream;
@@ -27,6 +28,31 @@ use Psr\Http\Message\StreamInterface;
 
 final class MagicLinkRequestHandlerTest extends TestCase
 {
+    public function testOversizedIdentityIsRejectedBeforeGrantCreation(): void
+    {
+        $manager = new MagicLinkPreAuthManagerFixture(self::grant());
+        $queue = new MagicLinkQueueFixture();
+        $handler = new MagicLinkRequestHandler(
+            $queue,
+            $manager,
+            new PreAuthenticationGrantPublisher(new PreAuthenticationCookieTransport()),
+            new Psr17Factory(),
+        );
+        $request = (new ServerRequest('POST', '/magic-link'))->withParsedBody([
+            'identity' => str_repeat("\xC3\xA9", 160) . 'a',
+        ]);
+
+        $response = $handler->handle($request);
+
+        self::assertSame(400, $response->getStatusCode());
+        self::assertSame(
+            ['error' => 'invalid_identity'],
+            json_decode((string) $response->getBody(), true, flags: JSON_THROW_ON_ERROR),
+        );
+        self::assertNull($manager->createdTtl);
+        self::assertNull($queue->request);
+    }
+
     /** @return iterable<string, array{string}> */
     public static function responseStreams(): iterable
     {

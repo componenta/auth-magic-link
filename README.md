@@ -1,6 +1,6 @@
 # Componenta Auth Magic Link
 
-Magic-link authentication for Componenta Auth 4.
+Magic-link authentication for Componenta Auth 5.
 
 The default browser profile is same-browser only. Requesting a link creates a
 short-lived pre-authentication transaction. The delivery adapter must put both
@@ -26,7 +26,7 @@ expects a cryptographic possession authenticator.
 
 ## Requirements
 
-PHP 8.4 or newer and the coordinated Componenta Auth 4 dependencies:
+PHP 8.4 or newer and the coordinated Componenta Auth 5 dependencies.
 `componenta/auth ^4.0.0`, `componenta/auth-session ^2.0.0` and
 `componenta/auth-session-http ^4.0`. The browser transport uses
 `componenta/http-csrf-middleware ^4.0.0`. Unsafe CSRF-protected requests require
@@ -35,7 +35,7 @@ valid Origin/Referer evidence and an admitted CSRF token.
 Upgrade these packages together. Session issuance uses the shared Componenta
 Auth session APIs. See [CHANGELOG.md](CHANGELOG.md) for migration details.
 
-One-time bearer support requires `componenta/auth-token ^1.1.1`.
+One-time bearer support requires `componenta/auth-token ^2.0.0 || ^3.0`.
 
 JSON response bodies use the shared `Componenta\Auth\Http\JsonResponseBody`.
 Encoding and stream failures abort publication with sanitized exceptions;
