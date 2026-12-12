@@ -45,6 +45,9 @@ final class MagicLinkRequestHandlerTest extends TestCase
         $response = $handler->handle($request);
 
         self::assertSame(400, $response->getStatusCode());
+        self::assertSame('application/json', $response->getHeaderLine('Content-Type'));
+        self::assertSame('no-cache', $response->getHeaderLine('Pragma'));
+        self::assertSame('no-store', $response->getHeaderLine('Cache-Control'));
         self::assertSame(
             ['error' => 'invalid_identity'],
             json_decode((string) $response->getBody(), true, flags: JSON_THROW_ON_ERROR),
@@ -118,7 +121,13 @@ final class MagicLinkRequestHandlerTest extends TestCase
         self::assertInstanceOf(ResponseInterface::class, $response);
         self::assertSame(200, $response->getStatusCode());
         self::assertJson((string) $response->getBody());
-        self::assertArrayHasKey('message', json_decode((string) $response->getBody(), true, flags: JSON_THROW_ON_ERROR));
+        self::assertSame('application/json', $response->getHeaderLine('Content-Type'));
+        self::assertSame('no-cache', $response->getHeaderLine('Pragma'));
+        self::assertSame('no-store', $response->getHeaderLine('Cache-Control'));
+        self::assertSame(
+            ['message' => 'If the account exists, a link has been sent.'],
+            json_decode((string) $response->getBody(), true, flags: JSON_THROW_ON_ERROR),
+        );
         self::assertSame(600, $manager->createdTtl);
         self::assertInstanceOf(TokenRequest::class, $queue->request);
     }
